@@ -1,0 +1,50 @@
+---
+import BaseHead from "../../components/BaseHead.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../../consts";
+import { getCollection } from "astro:content";
+import FormattedDate from "../../components/FormattedDate.astro";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <h1>Blog</h1>
+      <ul>
+        {
+          posts.map((post) => {
+            // TODO: Why might body be undefined?
+            const minutesToRead = Math.round(
+              (post.body?.split(" ").length ?? 0) / 250
+            );
+            return (
+              <li>
+                <a href={`/blog/${post.id}`}>
+                  <div>
+                    <FormattedDate date={post.data.publishDate} />
+                    <div />
+                    <p>{minutesToRead} min read</p>
+                  </div>
+                  <h2>{post.data.title}</h2>
+                  <p>{post.data.description}</p>
+                  <p>Read more</p>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </main>
+    <Footer />
+  </body>
+</html>

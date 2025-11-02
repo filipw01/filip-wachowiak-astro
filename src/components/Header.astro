@@ -1,0 +1,50 @@
+---
+import HeaderLink from "./HeaderLink.astro";
+import { SITE_TITLE } from "../consts";
+
+export const indexSections = {
+  about: "about",
+  project: "project",
+  work: "work",
+};
+
+const navigationElements = [
+  { name: "About me", id: indexSections.about, url: "/" },
+  { name: "Projects", id: indexSections.project, url: "/" },
+  { name: "Work experience", id: indexSections.work, url: "/" },
+  { name: "Blog", url: "/blog" },
+];
+---
+
+<header>
+  <nav>
+    <h2><a href="/">{SITE_TITLE}</a></h2>
+
+    <div>
+      {
+        navigationElements.map((element) => (
+          <HeaderLink
+            href={`${element.url}${element.id ? `#${element.id}` : ""}`}
+          >
+            {element.name}
+          </HeaderLink>
+        ))
+      }
+    </div>
+
+    <div>
+      <a href="https://www.linkedin.com/in/filip-w-2792a9139/" target="_blank">
+        <span class="sr-only">Connect with me on LinkedIn</span>
+        <img src="/images/linkedin.svg" alt="my linkedin" />
+      </a>
+      <a href="https://github.com/filipw01/" target="_blank">
+        <span class="sr-only">Check out my github</span>
+        <img src="/images/github.svg" alt="my github" />
+      </a>
+      <a href="/Resume.pdf" download="Filip Wachowiak - Resume">
+        <img src="/images/resume.svg" alt="my resume" />
+      </a>
+    </div>
+  </nav>
+</header>
+<style></style>

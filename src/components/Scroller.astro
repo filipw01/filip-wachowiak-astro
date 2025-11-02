@@ -1,0 +1,115 @@
+---
+
+---
+
+<style>
+  #scroller {
+    position: fixed;
+    top: 0;
+    right: 8px;
+    width: 12px;
+    height: 100px;
+    border-radius: 12px;
+    background-color: #f58b00;
+    animation-name: scroll-animation;
+    animation-timing-function: linear;
+    animation-duration: 1ms;
+    animation-timeline: scroll();
+  }
+  @keyframes scroll-animation {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(100vh - 100%));
+    }
+  }
+
+  #scroller-bending {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: calc(100vh - 16px);
+
+    & path {
+      stroke: #f58b00;
+      fill: none;
+      stroke-width: 12px;
+      stroke-linecap: round;
+      stroke-dasharray: 100 1000;
+      animation-name: scroll-animation-bending;
+      animation-timing-function: linear;
+      animation-duration: 1ms;
+      animation-timeline: scroll();
+    }
+  }
+
+  @keyframes scroll-animation-bending {
+    from {
+      stroke-dashoffset: -5;
+    }
+    to {
+      stroke-dashoffset: var(--scroll-animation-bending-offset-target);
+    }
+  }
+</style>
+<script type="module" is:inline>
+  const scroller = document.getElementById("scroller");
+  let isDragging = false;
+  let startY = 0;
+  let startScroll = 0;
+
+  scroller.addEventListener("mousedown", (e) => {
+    isDragging = true;
+    startY = e.clientY;
+    startScroll = window.scrollY;
+    document.body.style.userSelect = "none";
+    e.stopPropagation();
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    const deltaY = e.clientY - startY;
+    const scrollableHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const scrollerMaxMove = window.innerHeight - scroller.offsetHeight;
+    const scrollDelta = (deltaY / scrollerMaxMove) * scrollableHeight;
+    window.scrollTo(0, startScroll + scrollDelta);
+  });
+
+  document.addEventListener("mouseup", () => {
+    isDragging = false;
+    document.body.style.userSelect = "";
+  });
+
+  const scrollerBending = document.getElementById("scroller-bending");
+  const scrollerBendingPath = scrollerBending.querySelector("path");
+  const windowHeight = window.innerHeight;
+  const paddingAround = 8;
+  const strokeWidth = 12;
+  const bendingWidth = 64;
+  const bendingHeight = windowHeight - paddingAround * 2;
+  scrollerBending.setAttribute(
+    "viewBox",
+    `0 0 ${bendingWidth + strokeWidth} ${bendingHeight}`
+  );
+  scrollerBendingPath.setAttribute(
+    "d",
+    `
+    M 0 ${strokeWidth / 2} 
+    Q ${bendingWidth} ${strokeWidth / 2} ${bendingWidth} ${bendingWidth + strokeWidth / 2} 
+    L ${bendingWidth} ${bendingHeight - strokeWidth / 2 - bendingWidth} 
+    Q ${bendingWidth} ${bendingHeight - strokeWidth / 2} 0 ${bendingHeight - strokeWidth / 2}`
+  );
+  scrollerBendingPath.style.setProperty(
+    "--scroll-animation-bending-offset-target",
+    `-${bendingHeight + bendingWidth - 115}`
+  );
+</script>
+
+<svg id="scroller-bending">
+  <path></path>
+</svg>
+
+<div id="scroller"></div>

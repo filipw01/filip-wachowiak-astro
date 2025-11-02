@@ -1,0 +1,496 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import { indexSections } from "../components/Header.astro";
+import Scroller from "../components/Scroller.astro";
+
+const yearMonthStringToDate = (date: string) => {
+  if (date === "Present") {
+    return new Date();
+  }
+  return new Date(`${date}-01T00:00:00`);
+};
+
+const timeElapsed = (start: string, end: string) => {
+  const startDate = yearMonthStringToDate(start);
+  const endDate = yearMonthStringToDate(end);
+  const timeDiff = endDate.getTime() - startDate.getTime();
+  const monthsDiff = Math.ceil(timeDiff / (1000 * 3600 * 24 * 30));
+  if (monthsDiff < 12) {
+    return `${monthsDiff} months`;
+  }
+  const yearsDiff = Math.floor(monthsDiff / 12);
+  const monthsLeft = monthsDiff % 12;
+  const yearsString = yearsDiff === 1 ? "year" : "years";
+  const monthsString = monthsLeft === 1 ? "month" : "months";
+  if (monthsLeft === 0) {
+    return `${yearsDiff} ${yearsString}`;
+  }
+  return `${yearsDiff} ${yearsString} ${monthsLeft} ${monthsString}`;
+};
+
+const dateToYearMonth = (date: string) => {
+  if (date === "Present") return date;
+  const d = yearMonthStringToDate(date);
+  const shortMonthName = d.toLocaleString("default", { month: "short" });
+  return `${shortMonthName} ${d.getFullYear()}`;
+};
+
+const skills = [
+  {
+    name: "TypeScript",
+    level: "advanced",
+    content:
+      "I'm comfortable using it and writing mapping and filtering types, generics, conditionals, etc. I'm not (yet) an expert, but I strive to be one",
+  },
+  {
+    name: "HTML/CSS",
+    level: "advanced",
+    content:
+      "I write semantic HTML, and I'm up to date with the latest CSS features (just waiting for the users to upgrade their browsers 😄)",
+  },
+  {
+    name: "React",
+    level: "advanced",
+    content:
+      "I'm a daily user, and that's my go-to framework when I want to do something fast because I know it",
+  },
+  {
+    name: "Code Reviews",
+    content:
+      "I like giving and getting feedback fast. It lets the team minimize context switching and deliver faster",
+  },
+  {
+    name: "Rust",
+    level: "beginner",
+    content:
+      "I know some basics. I did last year's advent of code in Rust and Python. I want to be a better Rustacean",
+  },
+];
+
+const languages = [
+  {
+    name: "Polish",
+    level: "C2",
+    code: "pl",
+  },
+  {
+    name: "English",
+    level: "C1",
+    code: "us",
+  },
+];
+
+const projects = [
+  {
+    name: "Fiszki",
+    description:
+      "Flashcards app - focused on the calendar; the better it goes with a flashcard, the less often it will be shown. Actively used, but without auth, so I won't disclose the URL. Flashcards are stored in Google Sheets",
+    github: "https://github.com/filipw01/fiszki",
+    link: "https://fiszki.fly.dev",
+    image: "/images/fiszki.webp",
+    technologies: [
+      {
+        name: "TypeScript",
+        icon: "/images/typescript.svg",
+      },
+      {
+        name: "Solid",
+        icon: "/images/solid.svg",
+      },
+      {
+        name: "SolidStart",
+        icon: "/images/solidStart.svg",
+      },
+    ],
+  },
+  {
+    name: "Dives",
+    description:
+      "Expense tracker - I designed it, created a basic backend, and started frontend but didn't have much time to develop it, so at this point, I think this project is dead",
+    github: "https://github.com/dives-app",
+    link: "https://dives-txvot44owa-ez.a.run.app",
+    image: "/images/dives.jpg",
+    technologies: [
+      {
+        name: "TypeScript",
+        icon: "/images/typescript.svg",
+      },
+      {
+        name: "React",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "GraphQL",
+        icon: "/images/graphql.svg",
+      },
+    ],
+  },
+  {
+    name: "Worlds Stats",
+    description:
+      "League of Legends Worlds 2019 statistics. A custom web scraper fetches data and then exports it as a JSON to generate the webpage",
+    github: "https://github.com/filipw01/worldsstats",
+    link: "https://worldsstats.netlify.com",
+    image: "/images/worldsStats.jpg",
+    technologies: [
+      {
+        name: "React.js",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "Gatsby.js",
+        icon: "/images/gatsby.svg",
+      },
+      {
+        name: "Puppeteer",
+        icon: "/images/puppeteer.svg",
+      },
+    ],
+  },
+  {
+    name: "WordPress Dockerized",
+    description:
+      "Docker-compose file for WordPress. It streamlined the bootstrap process for a new project and reduced compatibility issues when a developer needed to jump into someone else's project",
+    github: "https://github.com/filipw01/wordpress-dockerized",
+    image: "/images/wordpressDockerized.jpg",
+    technologies: [
+      {
+        name: "Docker",
+        icon: "/images/docker.svg",
+      },
+      {
+        name: "Bash",
+        icon: "/images/gnubash.svg",
+      },
+      {
+        name: "WordPress",
+        icon: "/images/wordpress.svg",
+      },
+    ],
+  },
+];
+
+const professionalProjects = [
+  {
+    name: "Chili Piper - Booking App",
+    description:
+      "Booking App lets you book a meeting with someone. Meeting details can be customized in a separate app with many more features. Go ahead and book a meeting with me if you're interested in working with me",
+    link: "https://calendar.na.chilipiper.com/book/me/filip-wachowiak",
+    image: "/images/chiliPiper.webp",
+    technologies: [
+      {
+        name: "TypeScript",
+        icon: "/images/typescript.svg",
+      },
+      {
+        name: "React",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "Vite",
+        icon: "/images/vite.svg",
+      },
+    ],
+  },
+  {
+    name: "Blue Owl - Homepage",
+    description:
+      "I was the only person building the agency homepage, and it hasn't changed almost at all since I left. I like the WebGL effect on the hero owl image and the gaps in red borders that are moving as you scroll",
+    link: "https://blueowl.pl",
+    image: "/images/blueowl.webp",
+    technologies: [
+      {
+        name: "React",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "Gatsby",
+        icon: "/images/gatsby.svg",
+      },
+      {
+        name: "WordPress",
+        icon: "/images/wordpress.svg",
+      },
+    ],
+  },
+];
+
+const work = [
+  {
+    name: "Chili Piper",
+    logo: "/images/chiliPiper.svg",
+    company_url: "https://www.chilipiper.com/",
+    position: [
+      {
+        name: "Staff Frontend Engineer",
+        start: "2023-04",
+        end: "Present",
+        description:
+          "I helped deliver the beta of a chat product, took ownership of auth migration for Chili Piper apps, as well as continued maintaining the design system. To optimize our work I implemented automation of icons generation from Figma",
+      },
+      {
+        name: "Senior Frontend Engineer",
+        start: "2022-04",
+        end: "2023-04",
+        description:
+          "I led a frontend team of 3 people. We developed a new product from scratch. I recognized and documented the lack of ownership in our design system and the issues it created. As a result, I started leading a new team responsible for the design system improvements. It required close collaboration with designers while trying to deliver consistency and the best DX without sacrificing UX and accessibility",
+      },
+      {
+        name: "Frontend Engineer",
+        start: "2021-05",
+        end: "2022-04",
+        description:
+          "I developed features for an existing but unreleased product. Greatly improved tooling and DX for the frontend team. Migrated bundler from Webpack to Vite and visual regression testing from Percy to Chromatic (which saved us quite some money).",
+      },
+    ],
+    technologies: [
+      {
+        name: "TypeScript",
+        icon: "/images/typescript.svg",
+      },
+      {
+        name: "React",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "CSS",
+        icon: "/images/css.svg",
+      },
+      {
+        name: "Vite",
+        icon: "/images/vite.svg",
+      },
+    ],
+  },
+  {
+    name: "Codility",
+    logo: "/images/codility.webp",
+    company_url: "https://www.codility.com/",
+    position: [
+      {
+        name: "Task Creator",
+        start: "2020-08",
+        end: "2022-05",
+        description:
+          "I created over 20 recruitment tasks checking knowledge of JavaScript, React, TypeScript, CSS, HTML, Python, and Rust. My job involved developing task ideas, creating a description, correct and wrong solutions, and testing them to score appropriately. If you're using Codility, there's a good chance you saw some tasks created by me",
+      },
+    ],
+    technologies: [
+      {
+        name: "JavaScript",
+        icon: "/images/js.svg",
+      },
+      {
+        name: "React",
+        icon: "/images/react.svg",
+      },
+      {
+        name: "CSS",
+        icon: "/images/css.svg",
+      },
+      {
+        name: "Python",
+        icon: "/images/python.svg",
+      },
+    ],
+  },
+  {
+    name: "Blue Owl",
+    logo: "/images/blueowl.png",
+    company_url: "https://blueowl.pl/",
+    position: [
+      {
+        name: "Web Developer",
+        start: "2018-07",
+        end: "2020-11",
+        description:
+          "I mainly created custom WordPress themes. I improved the process of bootstrapping and simplified sharing projects across machines using Docker. I've rewritten the Blue Owl website from scratch using Gatsby while exposing WordPress as a CMS to the admins",
+      },
+    ],
+    technologies: [
+      {
+        name: "JavaScript",
+        icon: "/images/js.svg",
+      },
+      {
+        name: "WordPress",
+        icon: "/images/wordpress.svg",
+      },
+      {
+        name: "CSS",
+        icon: "/images/css.svg",
+      },
+      {
+        name: "Docker",
+        icon: "/images/docker.svg",
+      },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <Scroller />
+    <Header />
+    <main>
+      <img
+        style={{ aspectRatio: "1496/1000" }}
+        src="/images/Filip.webp"
+        alt=""
+        draggable="false"
+      />
+      <img
+        style={{ aspectRatio: "1379/2000" }}
+        src="/images/FilipVertical.webp"
+        alt=""
+        draggable="false"
+      />
+
+      <h1>
+        <div>I'm Filip Wachowiak</div>
+        Loving Frontend,
+        <br />
+        evolving products
+      </h1>
+      <p>
+        I like challenges and solving impossible problems. Working in close
+        collaboration with my team and owning the product is important to me
+      </p>
+      <button>Learn more about me</button>
+
+      <h2 id={indexSections.about}>About me</h2>
+      <h3>Skills</h3>
+      {
+        skills.map((skill) => (
+          <div>
+            <p>
+              {skill.name}
+              {skill.level ? (
+                <>
+                  {" "}
+                  - <i>{skill.level}</i>
+                </>
+              ) : null}
+            </p>
+            <p>{skill.content}</p>
+          </div>
+        ))
+      }
+      <h3>Languages</h3>
+      {
+        languages.map((language) => (
+          <p>
+            <img src={`/images/${language.code}.svg`} alt="" />
+            {language.name} - <i>{language.level}</i>
+          </p>
+        ))
+      }
+      <h4>Other languages</h4>
+      <p>
+        I know some German, Italian, and Spanish. I'm currently learning Korean
+      </p>
+
+      <h3>Contact</h3>
+      <div>
+        <a href="mailto:wachowiakf@gmail.com">
+          <img src="/images/email.svg" alt="" />
+          wachowiakf@gmail.com
+        </a>
+        <a href="tel:+48784010488">
+          <img src="/images/phone.svg" alt="" />
+          +48 784 010 488
+        </a>
+      </div>
+      <h2 id={indexSections.project}>Projects</h2>
+      {
+        [...projects, ...professionalProjects].map((project) => (
+          <div>
+            {project.technologies.map(({ icon, name }) => (
+              <img src={icon} alt={name} title={name} />
+            ))}
+            <img src={project.image} alt="" />
+            <h3>{project.name}</h3>
+            <div>
+              {project.link && (
+                <a href={project.link} target="_blank">
+                  <img src="/images/link.svg" alt={`open ${project.name}`} />
+                </a>
+              )}
+              {"github" in project && project.github && (
+                <a href={project.github} target="_blank">
+                  <img
+                    src="/images/github.svg"
+                    alt={`open ${project.name} on github`}
+                  />
+                </a>
+              )}
+            </div>
+            <p>{project.description}</p>
+          </div>
+        ))
+      }
+      <h2 id={indexSections.work}>Professional experience</h2>
+      {
+        work.map((job) => {
+          return (
+            <article>
+              <div>
+                <a href={job.company_url} target="_blank">
+                  <img src={job.logo} alt={`${job.name} logo`} />
+                </a>
+                <div>
+                  <p>
+                    {dateToYearMonth(
+                      job.position[job.position.length - 1].start
+                    )}{" "}
+                    - {dateToYearMonth(job.position[0].end)}
+                  </p>
+                  <p>
+                    (
+                    {timeElapsed(
+                      job.position[job.position.length - 1].start,
+                      job.position[0].end
+                    )}
+                    )
+                  </p>
+                </div>
+                <div>
+                  <p>Technologies:</p>
+                  <div>
+                    {job.technologies.map(({ icon, name }) => (
+                      <img src={icon} alt={name} title={name} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                {job.position.map(({ description, end, name, start }) => {
+                  return (
+                    <div>
+                      <h3>{name}</h3>
+                      <p>
+                        {dateToYearMonth(start)} - {dateToYearMonth(end)} (
+                        {timeElapsed(start, end)})
+                      </p>
+                      <p>{description}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          );
+        })
+      }
+    </main>
+    <Footer />
+  </body>
+</html>
